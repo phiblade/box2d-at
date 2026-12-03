@@ -13,3 +13,5 @@ export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 ```
 
 Run `ap add phiblade/box2d-at --as box2d` in an At project and use `import box2d`. Native names are also available under `box2d.raw`.
+
+Run `sh tests/run.sh` to exercise native wall contacts, sensor events, and body destruction in both build profiles.

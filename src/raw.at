@@ -69,8 +69,10 @@ b2Body_GetShapeCount := (body: b2BodyId): CInt
 
 b2DefaultShapeDef := (): b2ShapeDef
 b2MakeBox := (halfWidth: CFloat, halfHeight: CFloat): b2Polygon
-b2MakeOffsetBox := (halfWidth: CFloat, halfHeight: CFloat, center: b2Vec2, rotation: b2Rot): b2Polygon
-b2CreatePolygonShape := (body: b2BodyId, def: b2ShapeDef@, polygon: b2Polygon@): b2ShapeId
+b2MakeOffsetBox := (halfWidth: CFloat, halfHeight: CFloat, center: b2Vec2,
+                    rotation: b2Rot): b2Polygon
+b2CreatePolygonShape := (body: b2BodyId, def: b2ShapeDef@,
+                         polygon: b2Polygon@): b2ShapeId
 b2Shape_IsValid := (shape: b2ShapeId): CBool
 b2Shape_GetBody := (shape: b2ShapeId): b2BodyId
 b2StoreShapeId := (shape: b2ShapeId): U64

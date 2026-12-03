@@ -1,0 +1,5 @@
+name: box2d-tests
+source: .
+dependencies:
+  box2d:
+    path: ..

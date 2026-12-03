@@ -34,7 +34,9 @@ run := (world: b.World) =>
         for j from 0 to sensors.beginCount:
             trigger := b.bodyOf(sensors.beginEvents[j].sensorShapeId)
             visitor := b.bodyOf(sensors.beginEvents[j].visitorShapeId)
-            if b.storeBodyId(trigger) == b.storeBodyId(sensor) and b.storeBodyId(visitor) == b.storeBodyId(mover):
+            if b.storeBodyId(trigger) == b.storeBodyId(
+                sensor
+            ) and b.storeBodyId(visitor) == b.storeBodyId(mover):
                 entered = true
     x := b.getPosition(mover).x
     b.destroyBody(mover)
