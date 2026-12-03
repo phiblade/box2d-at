@@ -1,0 +1,48 @@
+import box2d as b
+
+body := (world: b.World, kind: Int, x: Float, sensor: Bool) =>
+    def: ~b.BodyDef := b.defaultBodyDef()
+    def.type = CUInt(kind)
+    def.position.x = x
+    id := b.createBody(world, &def)
+    shape: ~b.ShapeDef := b.defaultShapeDef()
+    shape.isSensor = sensor
+    shape.enableSensorEvents = true
+    shape.enableContactEvents = true
+    polygon := b.makeBox(0.5, 0.5)
+    b.createPolygonShape(id, &shape, &polygon)
+    id
+
+run := (world: b.World) =>
+    mover := body(world, b.Dynamic, 0, false)
+    wall := body(world, b.Static, 3, false)
+    sensor := body(world, b.Static, 1, true)
+    entered: ~Bool := false
+    collided: ~Bool := false
+    for _ from 0 to 100:
+        b.setLinearVelocity(mover, {x = 5})
+        b.step(world, Float(1) / 120, 4)
+        contacts := b.getContactEvents(world)
+        for j from 0 to contacts.beginCount:
+            a := b.storeBodyId(b.bodyOf(contacts.beginEvents[j].shapeIdA))
+            z := b.storeBodyId(b.bodyOf(contacts.beginEvents[j].shapeIdB))
+            forward := a == b.storeBodyId(mover) and z == b.storeBodyId(wall)
+            reverse := a == b.storeBodyId(wall) and z == b.storeBodyId(mover)
+            if forward or reverse:
+                collided = true
+        sensors := b.getSensorEvents(world)
+        for j from 0 to sensors.beginCount:
+            trigger := b.bodyOf(sensors.beginEvents[j].sensorShapeId)
+            visitor := b.bodyOf(sensors.beginEvents[j].visitorShapeId)
+            if b.storeBodyId(trigger) == b.storeBodyId(sensor) and b.storeBodyId(visitor) == b.storeBodyId(mover):
+                entered = true
+    x := b.getPosition(mover).x
+    b.destroyBody(mover)
+    entered and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
+
+def: ~b.WorldDef := b.defaultWorldDef()
+def.gravity.y = 0
+world := b.createWorld(&def)
+ok := run(world)
+b.destroyWorld(world)
+0 if ok else 1

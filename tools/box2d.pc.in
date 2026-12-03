@@ -1,0 +1,9 @@
+prefix=@PREFIX@
+libdir=@LIBDIR@
+includedir=${prefix}/include
+
+Name: box2d
+Description: 2D rigid body physics
+Version: 3.1.1
+Cflags: -I${includedir}
+Libs: -L${libdir} -lbox2d -lm

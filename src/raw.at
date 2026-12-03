@@ -1,0 +1,84 @@
+header "box2d/box2d.h"
+
+type b2WorldId:
+    generation: U16
+type b2BodyId:
+    generation: U16
+type b2ShapeId:
+    generation: U16
+type b2Vec2:
+    x: ~CFloat
+    y: ~CFloat
+type b2Rot:
+    c: CFloat
+    s: CFloat
+type b2Polygon:
+    count: CInt
+type b2WorldDef:
+    gravity: ~b2Vec2
+    maximumLinearSpeed: ~CFloat
+type b2BodyType = CUInt
+type b2BodyDef:
+    type: ~b2BodyType
+    position: ~b2Vec2
+    fixedRotation: ~CBool
+    userData: ~Void~@
+type b2SurfaceMaterial:
+    restitution: ~CFloat
+type b2ShapeDef:
+    density: ~CFloat
+    material: ~b2SurfaceMaterial
+    isSensor: ~CBool
+    enableSensorEvents: ~CBool
+    enableContactEvents: ~CBool
+
+type b2ContactBeginTouchEvent:
+    shapeIdA: b2ShapeId
+    shapeIdB: b2ShapeId
+type b2ContactEvents:
+    beginCount: CInt
+    beginEvents: ~b2ContactBeginTouchEvent@
+type b2SensorBeginTouchEvent:
+    sensorShapeId: b2ShapeId
+    visitorShapeId: b2ShapeId
+type b2SensorEvents:
+    beginCount: CInt
+    beginEvents: ~b2SensorBeginTouchEvent@
+
+b2DefaultWorldDef := (): b2WorldDef
+b2CreateWorld := (def: b2WorldDef@): b2WorldId
+b2DestroyWorld := (world: b2WorldId): Void
+b2World_Step := (world: b2WorldId, dt: CFloat, substeps: CInt): Void
+b2World_GetContactEvents := (world: b2WorldId): b2ContactEvents
+b2World_GetSensorEvents := (world: b2WorldId): b2SensorEvents
+
+b2DefaultBodyDef := (): b2BodyDef
+b2CreateBody := (world: b2WorldId, def: b2BodyDef@): b2BodyId
+b2DestroyBody := (body: b2BodyId): Void
+b2Body_IsValid := (body: b2BodyId): CBool
+b2Body_Enable := (body: b2BodyId): Void
+b2Body_Disable := (body: b2BodyId): Void
+b2Body_IsEnabled := (body: b2BodyId): CBool
+b2Body_GetUserData := (body: b2BodyId): ~Void@
+b2Body_GetPosition := (body: b2BodyId): b2Vec2
+b2Body_GetRotation := (body: b2BodyId): b2Rot
+b2Body_GetLinearVelocity := (body: b2BodyId): b2Vec2
+b2Body_SetLinearVelocity := (body: b2BodyId, velocity: b2Vec2): Void
+b2Body_SetTransform := (body: b2BodyId, position: b2Vec2, rotation: b2Rot): Void
+b2Body_GetShapeCount := (body: b2BodyId): CInt
+
+b2DefaultShapeDef := (): b2ShapeDef
+b2MakeBox := (halfWidth: CFloat, halfHeight: CFloat): b2Polygon
+b2MakeOffsetBox := (halfWidth: CFloat, halfHeight: CFloat, center: b2Vec2, rotation: b2Rot): b2Polygon
+b2CreatePolygonShape := (body: b2BodyId, def: b2ShapeDef@, polygon: b2Polygon@): b2ShapeId
+b2Shape_IsValid := (shape: b2ShapeId): CBool
+b2Shape_GetBody := (shape: b2ShapeId): b2BodyId
+b2StoreShapeId := (shape: b2ShapeId): U64
+b2LoadShapeId := (id: U64): b2ShapeId
+b2StoreBodyId := (body: b2BodyId): U64
+b2LoadBodyId := (id: U64): b2BodyId
+b2MakeRot := (angle: CFloat): b2Rot
+b2Rot_GetAngle := (rotation: b2Rot): CFloat
+b2_staticBody: CInt
+b2_kinematicBody: CInt
+b2_dynamicBody: CInt
