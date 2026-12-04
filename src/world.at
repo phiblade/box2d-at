@@ -3,7 +3,7 @@ import raw
 struct WorldLimit: gravity: raw.b2Vec2
 struct InvalidGravity: value: raw.b2Vec2
 
-openWorld := (gravity: raw.b2Vec2): raw.b2WorldId =>
+openWorld := (gravity: raw.b2Vec2): raw.b2WorldId throws InvalidGravity, WorldLimit =>
     unless raw.b2IsValidVec2(gravity):
         throw InvalidGravity{gravity}
     def: ~raw.b2WorldDef := raw.b2DefaultWorldDef()

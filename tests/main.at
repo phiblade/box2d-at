@@ -65,7 +65,7 @@ clip := (shape: b.Shape, point: b.Vec2, normal: b.Vec2, fraction: Float,
     @sweep.fraction = fraction
     fraction
 
-casts := (world: b.World): Bool =>
+casts := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
     def := b.defaultBodyDef()
     body := b.createBody(world, &def)
     shape: ~b.ShapeDef := b.defaultShapeDef()
@@ -99,16 +99,16 @@ casts := (world: b.World): Bool =>
     point := far.point.x == 5 and far.normal.x == -1 and far.fraction == 0.5
     swept and nearest and filtered and point and not miss.hit and not empty.hit
 
-badGravity := (): Bool =>
+badGravity := (): Bool throws b.InvalidGravity, b.WorldLimit =>
     world := b.openWorld({x = nonfinite.INFINITY})?
     b.destroyWorld(world)
     false
 
-badSegment := (world: b.World): Bool =>
+badSegment := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
     b.firstHit(world, {{}, {x = nonfinite.INFINITY}}, b.defaultQueryFilter())?
     false
 
-queries := (): Bool =>
+queries := (): Bool throws b.InvalidGravity, b.InvalidSegment, b.InvalidWorld, b.WorldLimit =>
     world := b.openWorld({})?
     bad := badSegment(world) ?: b.InvalidSegment: true
     gravity := badGravity() ?: b.InvalidGravity: true
@@ -116,7 +116,7 @@ queries := (): Bool =>
     stale := badWorld(world) ?: b.InvalidWorld: true
     ok and stale and bad and gravity
 
-badWorld := (world: b.World): Bool =>
+badWorld := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
     b.firstHit(world, {{}, {x = 1}}, b.defaultQueryFilter())?
     false
 
