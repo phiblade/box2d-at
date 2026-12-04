@@ -1,7 +1,7 @@
 import box2d as b
 import nonfinite
 
-body := (world: b.World, kind: Int, x: Float, sensor: Bool) =>
+body := (world: b.World, kind: Int, x: Float, sensor: Bool): b.Body =>
     def: ~b.BodyDef := b.defaultBodyDef()
     def.type = CUInt(kind)
     def.position.x = x
@@ -14,7 +14,7 @@ body := (world: b.World, kind: Int, x: Float, sensor: Bool) =>
     b.createPolygonShape(id, &shape, &polygon)
     id
 
-run := (world: b.World) =>
+run := (world: b.World): Bool =>
     mover := body(world, b.Dynamic, 0, false)
     wall := body(world, b.Static, 3, false)
     sensor := body(world, b.Static, 0.75, true)
@@ -65,7 +65,7 @@ clip := (shape: b.Shape, point: b.Vec2, normal: b.Vec2, fraction: Float,
     @sweep.fraction = fraction
     fraction
 
-casts := (world: b.World) =>
+casts := (world: b.World): Bool =>
     def := b.defaultBodyDef()
     body := b.createBody(world, &def)
     shape: ~b.ShapeDef := b.defaultShapeDef()
@@ -99,16 +99,16 @@ casts := (world: b.World) =>
     point := far.point.x == 5 and far.normal.x == -1 and far.fraction == 0.5
     swept and nearest and filtered and point and not miss.hit and not empty.hit
 
-badGravity := () =>
+badGravity := (): Bool =>
     world := b.openWorld({x = nonfinite.INFINITY})?
     b.destroyWorld(world)
     false
 
-badSegment := (world: b.World) =>
+badSegment := (world: b.World): Bool =>
     b.firstHit(world, {{}, {x = nonfinite.INFINITY}}, b.defaultQueryFilter())?
     false
 
-queries := () =>
+queries := (): Bool =>
     world := b.openWorld({})?
     bad := badSegment(world) ?: b.InvalidSegment: true
     gravity := badGravity() ?: b.InvalidGravity: true
@@ -116,7 +116,7 @@ queries := () =>
     stale := badWorld(world) ?: b.InvalidWorld: true
     ok and stale and bad and gravity
 
-badWorld := (world: b.World) =>
+badWorld := (world: b.World): Bool =>
     b.firstHit(world, {{}, {x = 1}}, b.defaultQueryFilter())?
     false
 
