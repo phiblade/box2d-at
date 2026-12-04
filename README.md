@@ -1,6 +1,6 @@
 # Box2D for At
 
-At bindings for the Box2D 3.1 world, body, rectangular shape, and contact and sensor event APIs used by Warlock. Start with Box2D’s default definitions before changing individual fields. Event arrays belong to the world and are valid only until the next step or world mutation.
+An alpha At binding for Box2D 3.1.1. Create and step worlds, attach shapes, synchronize bodies, and query collisions. The checked helpers share the same native IDs as the low-level functions.
 
 Install Box2D 3.1.1 and check that `pkg-config --modversion box2d` finds it. Upstream’s CMake install exports a CMake package. If your distribution omits the pkg-config file, generate one for your installation (adjust both paths for your machine).
 
@@ -14,4 +14,33 @@ export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
 Run `ap add phiblade/box2d-at --as box2d` in an At project and use `import box2d`. Native names are also available under `box2d.raw`.
 
-Run `sh tests/run.sh` to exercise native wall contacts, sensor events, and body destruction in both build profiles.
+## Cast a segment
+
+```text
+import box2d as b
+
+blocked := (world: b.World, origin: b.Vec2, target: b.Vec2) =>
+    hit := b.firstHit(world, {origin, target}, b.defaultQueryFilter())?
+    hit.hit
+```
+
+Supply endpoints in world coordinates. A hit carries the nearest shape ID, point, normal, and fraction along the segment. A miss or zero-length segment returns `hit == false`. A stale world raises `InvalidWorld`. Nonfinite input or displacement raises `InvalidSegment`. A query filter selects categories and masks. For a moving collider, `makeProxy` and `castShape` sweep a convex shape. A callback can skip the moving body or sensors and return the hit fraction to clip the remaining cast. Run queries outside the physics step. [Filtered ray and shape sweep](tests/main.at)
+
+## Ownership and errors
+
+- `openWorld(gravity)?` starts with Box2D defaults. Invalid gravity raises `InvalidGravity`, and exhaustion of Box2D’s world slots raises `WorldLimit`. Call `destroyWorld` once. Destruction also releases its bodies and shapes.
+- Initialize custom world, body, shape, and filter definitions with their native default functions. Direct operations use Box2D’s ID, locking, and geometry preconditions. `worldValid`, `bodyValid`, and `shapeValid` check the lifetime of an ID.
+- Contact and sensor buffers belong to the world. Consume or copy their entries before stepping or mutating the world. End events can reference destroyed shapes. Check `shapeValid` before looking up their bodies. A hit event carries the approach speed, normal, and point.
+
+## SDK coverage
+
+The alpha binds 46 native functions. The 3.1.1 public headers declare 495 distinct `b2*` functions marked `B2_API`, `B2_INLINE`, or `static inline`. That count includes small inline math helpers. The binding covers the following workflows. [Upstream headers](https://github.com/erincatto/box2d/tree/v3.1.1/include/box2d) · [Native declarations](src/raw.at)
+
+| Area | Available in At | Remaining examples |
+| --- | --- | --- |
+| Worlds and bodies | Lifetime, stepping, transforms, linear velocity, enablement and user data | Forces, impulses, sleep tuning and world diagnostics |
+| Shapes | Boxes, offset boxes, circles, capsules, polygon attachment and collision filters | Chains, arbitrary hull construction and material editing |
+| Queries and events | Nearest ray hit, callback rays and shape sweeps, contact begin/end/hit and sensor begin/end | Overlap queries, body movement events and character movers |
+| Constraints and tooling | Native IDs and basic vector and rotation representations | Joints, debug draw and standalone collision algorithms |
+
+Run `sh tests/run.sh` to exercise wall contacts, sensor enter/exit, world and body destruction, filtered rays, shape sweeps and checked errors in both build profiles.
