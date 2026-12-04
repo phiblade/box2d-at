@@ -1,4 +1,5 @@
 import box2d as b
+import nonfinite
 
 body := (world: b.World, kind: Int, x: Float, sensor: Bool) =>
     def: ~b.BodyDef := b.defaultBodyDef()
@@ -16,9 +17,10 @@ body := (world: b.World, kind: Int, x: Float, sensor: Bool) =>
 run := (world: b.World) =>
     mover := body(world, b.Dynamic, 0, false)
     wall := body(world, b.Static, 3, false)
-    sensor := body(world, b.Static, 1, true)
+    sensor := body(world, b.Static, 0.75, true)
     entered: ~Bool := false
     collided: ~Bool := false
+    leftSensor: ~Bool := false
     for _ from 0 to 100:
         b.setLinearVelocity(mover, {x = 5})
         b.step(world, Float(1) / 120, 4)
@@ -38,13 +40,89 @@ run := (world: b.World) =>
                 sensor
             ) and b.storeBodyId(visitor) == b.storeBodyId(mover):
                 entered = true
+        for j from 0 to sensors.endCount:
+            event := sensors.endEvents[j]
+            if b.shapeValid(
+                event.sensorShapeId
+            ) and b.shapeValid(event.visitorShapeId):
+                leftSensor = true
     x := b.getPosition(mover).x
     b.destroyBody(mover)
-    entered and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
+    entered and leftSensor and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
+
+struct Sweep:
+    ignore: U64
+    nearest: ~U64
+    fraction: ~Float
+
+clip := (shape: b.Shape, point: b.Vec2, normal: b.Vec2, fraction: Float,
+         data: ~Void@): Float =>
+    sweep := ~Sweep@(data)
+    id := b.storeShapeId(shape)
+    if id == @sweep.ignore:
+        return -1
+    @sweep.nearest = id
+    @sweep.fraction = fraction
+    fraction
+
+casts := (world: b.World) =>
+    def := b.defaultBodyDef()
+    body := b.createBody(world, &def)
+    shape: ~b.ShapeDef := b.defaultShapeDef()
+    shape.filter.categoryBits = 2
+    ball: b.Circle := {center = {x = 6}, radius = 1}
+    circle := b.createCircleShape(body, &shape, &ball)
+    shape.filter.categoryBits = 4
+    pill: b.Capsule := {center1 = {x = 2, y = -1}, center2 = {x = 2, y = 1}, radius = 0.5}
+    capsule := b.createCapsuleShape(body, &shape, &pill)
+    line: b.Segment := {{x = 1}, {x = 9}}
+    mask: ~b.QueryFilter := b.defaultQueryFilter()
+    near := b.firstHit(world, line, mask)?
+    mask.maskBits = 2
+    far := b.firstHit(world, line, mask)?
+    center: b.Vec2 := {x = 1}
+    disk := b.makeProxy(&center, 1, 0.25)
+    sweep: ~Sweep := {ignore = b.storeShapeId(capsule)}
+    b.castShape(world, &disk, {x = 8}, b.defaultQueryFilter(), clip, &sweep)
+    swept := sweep.nearest == b.storeShapeId(
+        circle
+    ) and sweep.fraction < far.fraction
+    mask.maskBits = 8
+    miss := b.firstHit(world, line, mask)?
+    empty := b.firstHit(world, {{x = 1}, {x = 1}}, mask)?
+    nearest := near.hit and b.storeShapeId(near.shapeId) == b.storeShapeId(
+        capsule
+    )
+    filtered := far.hit and b.storeShapeId(far.shapeId) == b.storeShapeId(
+        circle
+    )
+    point := far.point.x == 5 and far.normal.x == -1 and far.fraction == 0.5
+    swept and nearest and filtered and point and not miss.hit and not empty.hit
+
+badGravity := () =>
+    world := b.openWorld({x = nonfinite.INFINITY})?
+    b.destroyWorld(world)
+    false
+
+badSegment := (world: b.World) =>
+    b.firstHit(world, {{}, {x = nonfinite.INFINITY}}, b.defaultQueryFilter())?
+    false
+
+queries := () =>
+    world := b.openWorld({})?
+    bad := badSegment(world) ?: b.InvalidSegment: true
+    gravity := badGravity() ?: b.InvalidGravity: true
+    ok := casts(world) ?: *: b.destroyWorld(world)
+    stale := badWorld(world) ?: b.InvalidWorld: true
+    ok and stale and bad and gravity
+
+badWorld := (world: b.World) =>
+    b.firstHit(world, {{}, {x = 1}}, b.defaultQueryFilter())?
+    false
 
 def: ~b.WorldDef := b.defaultWorldDef()
 def.gravity.y = 0
 world := b.createWorld(&def)
 ok := run(world)
 b.destroyWorld(world)
-0 if ok else 1
+0 if ok and queries()? else 1

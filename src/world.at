@@ -1,0 +1,15 @@
+import raw
+
+struct WorldLimit: gravity: raw.b2Vec2
+struct InvalidGravity: value: raw.b2Vec2
+
+openWorld := (gravity: raw.b2Vec2) =>
+    unless raw.b2IsValidVec2(gravity):
+        throw InvalidGravity{gravity}
+    def: ~raw.b2WorldDef := raw.b2DefaultWorldDef()
+    def.gravity.x = gravity.x
+    def.gravity.y = gravity.y
+    world := raw.b2CreateWorld(&def)
+    unless raw.b2World_IsValid(world):
+        throw WorldLimit{gravity}
+    world

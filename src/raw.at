@@ -25,23 +25,63 @@ type b2BodyDef:
     userData: ~Void~@
 type b2SurfaceMaterial:
     restitution: ~CFloat
+type b2Filter:
+    categoryBits: ~U64
+    maskBits: ~U64
+    groupIndex: ~CInt
+type b2QueryFilter:
+    categoryBits: ~U64
+    maskBits: ~U64
+type b2RayResult:
+    hit: CBool
+    shapeId: b2ShapeId
+    point: b2Vec2
+    normal: b2Vec2
+    fraction: CFloat
+type b2Circle:
+    center: b2Vec2
+    radius: CFloat
+type b2Capsule:
+    center1: b2Vec2
+    center2: b2Vec2
+    radius: CFloat
 type b2ShapeDef:
+    filter: ~b2Filter
     density: ~CFloat
     material: ~b2SurfaceMaterial
     isSensor: ~CBool
     enableSensorEvents: ~CBool
+    enableHitEvents: ~CBool
     enableContactEvents: ~CBool
 
 type b2ContactBeginTouchEvent:
     shapeIdA: b2ShapeId
     shapeIdB: b2ShapeId
+type b2ContactEndTouchEvent:
+    shapeIdA: b2ShapeId
+    shapeIdB: b2ShapeId
+type b2ContactHitEvent:
+    shapeIdA: b2ShapeId
+    shapeIdB: b2ShapeId
+    point: b2Vec2
+    normal: b2Vec2
+    approachSpeed: CFloat
 type b2ContactEvents:
+    endCount: CInt
+    endEvents: ~b2ContactEndTouchEvent@
+    hitCount: CInt
+    hitEvents: ~b2ContactHitEvent@
     beginCount: CInt
     beginEvents: ~b2ContactBeginTouchEvent@
 type b2SensorBeginTouchEvent:
     sensorShapeId: b2ShapeId
     visitorShapeId: b2ShapeId
+type b2SensorEndTouchEvent:
+    sensorShapeId: b2ShapeId
+    visitorShapeId: b2ShapeId
 type b2SensorEvents:
+    endCount: CInt
+    endEvents: ~b2SensorEndTouchEvent@
     beginCount: CInt
     beginEvents: ~b2SensorBeginTouchEvent@
 
@@ -84,3 +124,30 @@ b2Rot_GetAngle := (rotation: b2Rot): CFloat
 b2_staticBody: CInt
 b2_kinematicBody: CInt
 b2_dynamicBody: CInt
+
+b2World_IsValid := (world: b2WorldId): CBool
+b2IsValidVec2 := (v: b2Vec2): CBool
+b2DefaultFilter := (): b2Filter
+b2DefaultQueryFilter := (): b2QueryFilter
+b2World_CastRayClosest := (world: b2WorldId, origin: b2Vec2, translation: b2Vec2,
+                           filter: b2QueryFilter): b2RayResult
+b2CreateCircleShape := (body: b2BodyId, def: b2ShapeDef@, circle: b2Circle@): b2ShapeId
+b2CreateCapsuleShape := (body: b2BodyId, def: b2ShapeDef@, capsule: b2Capsule@): b2ShapeId
+b2Shape_GetFilter := (shape: b2ShapeId): b2Filter
+b2Shape_SetFilter := (shape: b2ShapeId, filter: b2Filter): Void
+
+type b2ShapeProxy:
+    count: CInt
+    radius: CFloat
+type b2TreeStats:
+    nodeVisits: CInt
+    leafVisits: CInt
+type b2CastResultFcn = (b2ShapeId, b2Vec2, b2Vec2, CFloat, ~Void@): CFloat
+b2MakeProxy := (points: b2Vec2@, count: CInt, radius: CFloat): b2ShapeProxy
+b2MakeOffsetProxy := (points: b2Vec2@, count: CInt, radius: CFloat,
+                      position: b2Vec2, rotation: b2Rot): b2ShapeProxy
+b2World_CastShape := (world: b2WorldId, proxy: b2ShapeProxy@, translation: b2Vec2,
+                      filter: b2QueryFilter, callback: b2CastResultFcn, ctx: ~Void@): b2TreeStats
+b2World_CastRay := (world: b2WorldId, origin: b2Vec2, translation: b2Vec2,
+                    filter: b2QueryFilter, callback: b2CastResultFcn, ctx: ~Void@): b2TreeStats
+b2Shape_IsSensor := (shape: b2ShapeId): CBool
