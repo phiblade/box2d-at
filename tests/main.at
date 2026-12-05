@@ -88,6 +88,15 @@ casts := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
     swept := sweep.nearest == b.storeShapeId(
         circle
     ) and sweep.fraction < far.fraction
+    origin: ~b.BodyDef := b.defaultBodyDef()
+    origin.position.x = 1
+    caster := b.createBody(world, &origin)
+    box := b.makeBox(0.5, 0.5)
+    collider := b.createPolygonShape(caster, &shape, &box)
+    proxy := b.polygonProxy(collider)
+    polygonHit: ~Sweep := {}
+    b.castShape(b.worldOf(caster), &proxy, {x = 8}, mask, clip, &polygonHit)
+    polygonSwept := polygonHit.nearest == b.storeShapeId(circle) and polygonHit.fraction > 0.43 and polygonHit.fraction < 0.45
     mask.maskBits = 8
     miss := b.firstHit(world, line, mask)?
     empty := b.firstHit(world, {{x = 1}, {x = 1}}, mask)?
@@ -98,7 +107,7 @@ casts := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
         circle
     )
     point := far.point.x == 5 and far.normal.x == -1 and far.fraction == 0.5
-    swept and nearest and filtered and point and not miss.hit and not empty.hit
+    polygonSwept and swept and nearest and filtered and point and not miss.hit and not empty.hit
 
 badGravity := (): Bool throws b.InvalidGravity, b.WorldLimit =>
     world := b.openWorld({x = nonfinite.INFINITY})?
