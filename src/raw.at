@@ -151,3 +151,4 @@ b2World_CastShape := (world: b2WorldId, proxy: b2ShapeProxy@, translation: b2Vec
 b2World_CastRay := (world: b2WorldId, origin: b2Vec2, translation: b2Vec2,
                     filter: b2QueryFilter, callback: b2CastResultFcn, ctx: ~Void@): b2TreeStats
 b2Shape_IsSensor := (shape: b2ShapeId): CBool
+b2Body_GetWorld := (body: b2BodyId): b2WorldId

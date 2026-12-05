@@ -75,3 +75,5 @@ import raw:
     b2World_CastShape as castShape,
     b2World_CastRay as castRay,
     b2Shape_IsSensor as isSensor,
+    b2Body_GetWorld as worldOf,
+import polygon: box2d_at_polygon_proxy as polygonProxy

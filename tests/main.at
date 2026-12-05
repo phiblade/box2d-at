@@ -46,9 +46,10 @@ run := (world: b.World): Bool =>
                 event.sensorShapeId
             ) and b.shapeValid(event.visitorShapeId):
                 leftSensor = true
+    okWorld := b.worldValid(b.worldOf(mover))
     x := b.getPosition(mover).x
     b.destroyBody(mover)
-    entered and leftSensor and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
+    okWorld and entered and leftSensor and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
 
 struct Sweep:
     ignore: U64
