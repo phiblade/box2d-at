@@ -1,4 +1,4 @@
-import box2d as b
+import @box2d as b
 import nonfinite
 
 body := (world: b.World, kind: Int, x: Float, sensor: Bool): b.Body =>
