@@ -12,15 +12,13 @@ sed -e "s|@PREFIX@|$prefix|g" -e "s|@LIBDIR@|$libdir|g" tools/box2d.pc.in > "$HO
 export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 ```
 
-Run `ap add phiblade/box2d-at --as box2d` in an At project and use `import box2d`. Native names are also available under `box2d.raw`.
+Run `ap add phiblade/box2d-at --as box2d` in an At project and reference the package as `$box2d`. Native names are also available under `$box2d.raw`.
 
 ## Cast a segment
 
 ```text
-import box2d as b
-
-blocked := (world: b.World, origin: b.Vec2, target: b.Vec2) =>
-    hit := b.firstHit(world, {origin, target}, b.defaultQueryFilter())?
+blocked := (world: $box2d.World, origin: $box2d.Vec2, target: $box2d.Vec2) =>
+    hit := $box2d.firstHit(world, {origin, target}, $box2d.defaultQueryFilter())?
     hit.hit
 ```
 

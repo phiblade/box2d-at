@@ -1,5 +1,3 @@
-import raw
-
 struct WorldLimit: gravity: raw.b2Vec2
 struct InvalidGravity: value: raw.b2Vec2
 
