@@ -1,138 +1,134 @@
-import @box2d as b
-import nonfinite
-
-body := (world: b.World, kind: Int, x: Float, sensor: Bool): b.Body =>
-    def: ~b.BodyDef := b.defaultBodyDef()
+body := (world: $box2d.World, kind: Int, x: Float, sensor: Bool): $box2d.Body =>
+    def: ~$box2d.BodyDef := $box2d.defaultBodyDef()
     def.type = CUInt(kind)
     def.position.x = x
-    id := b.createBody(world, &def)
-    shape: ~b.ShapeDef := b.defaultShapeDef()
+    id := $box2d.createBody(world, &def)
+    shape: ~$box2d.ShapeDef := $box2d.defaultShapeDef()
     shape.isSensor = sensor
     shape.enableSensorEvents = true
     shape.enableContactEvents = true
-    polygon := b.makeBox(0.5, 0.5)
-    b.createPolygonShape(id, &shape, &polygon)
+    polygon := $box2d.makeBox(0.5, 0.5)
+    $box2d.createPolygonShape(id, &shape, &polygon)
     id
 
-run := (world: b.World): Bool =>
-    mover := body(world, b.Dynamic, 0, false)
-    wall := body(world, b.Static, 3, false)
-    sensor := body(world, b.Static, 0.75, true)
+run := (world: $box2d.World): Bool =>
+    mover := body(world, $box2d.Dynamic, 0, false)
+    wall := body(world, $box2d.Static, 3, false)
+    sensor := body(world, $box2d.Static, 0.75, true)
     entered: ~Bool := false
     collided: ~Bool := false
     leftSensor: ~Bool := false
     for _ from 0 to 100:
-        b.setLinearVelocity(mover, {x = 5})
-        b.step(world, Float(1) / 120, 4)
-        contacts := b.getContactEvents(world)
+        $box2d.setLinearVelocity(mover, {x = 5})
+        $box2d.step(world, Float(1) / 120, 4)
+        contacts := $box2d.getContactEvents(world)
         for j from 0 to contacts.beginCount:
-            a := b.storeBodyId(b.bodyOf(contacts.beginEvents[j].shapeIdA))
-            z := b.storeBodyId(b.bodyOf(contacts.beginEvents[j].shapeIdB))
-            forward := a == b.storeBodyId(mover) and z == b.storeBodyId(wall)
-            reverse := a == b.storeBodyId(wall) and z == b.storeBodyId(mover)
+            a := $box2d.storeBodyId($box2d.bodyOf(contacts.beginEvents[j].shapeIdA))
+            z := $box2d.storeBodyId($box2d.bodyOf(contacts.beginEvents[j].shapeIdB))
+            forward := a == $box2d.storeBodyId(mover) and z == $box2d.storeBodyId(wall)
+            reverse := a == $box2d.storeBodyId(wall) and z == $box2d.storeBodyId(mover)
             if forward or reverse:
                 collided = true
-        sensors := b.getSensorEvents(world)
+        sensors := $box2d.getSensorEvents(world)
         for j from 0 to sensors.beginCount:
-            trigger := b.bodyOf(sensors.beginEvents[j].sensorShapeId)
-            visitor := b.bodyOf(sensors.beginEvents[j].visitorShapeId)
-            if b.storeBodyId(trigger) == b.storeBodyId(
+            trigger := $box2d.bodyOf(sensors.beginEvents[j].sensorShapeId)
+            visitor := $box2d.bodyOf(sensors.beginEvents[j].visitorShapeId)
+            if $box2d.storeBodyId(trigger) == $box2d.storeBodyId(
                 sensor
-            ) and b.storeBodyId(visitor) == b.storeBodyId(mover):
+            ) and $box2d.storeBodyId(visitor) == $box2d.storeBodyId(mover):
                 entered = true
         for j from 0 to sensors.endCount:
             event := sensors.endEvents[j]
-            if b.shapeValid(
-                event.sensorShapeId
-            ) and b.shapeValid(event.visitorShapeId):
+            if $box2d.shapeValid(event.sensorShapeId) and $box2d.shapeValid(event.visitorShapeId):
                 leftSensor = true
-    okWorld := b.worldValid(b.worldOf(mover))
-    x := b.getPosition(mover).x
-    b.destroyBody(mover)
-    okWorld and entered and leftSensor and collided and x > 1.9 and x < 2.1 and not b.bodyValid(mover)
+    okWorld := $box2d.worldValid($box2d.worldOf(mover))
+    x := $box2d.getPosition(mover).x
+    $box2d.destroyBody(mover)
+    okWorld and entered and leftSensor and collided and x > 1.9 and x < 2.1 and not $box2d.bodyValid(mover)
 
 struct Sweep:
     ignore: U64
     nearest: ~U64
     fraction: ~Float
 
-clip := (shape: b.Shape, point: b.Vec2, normal: b.Vec2, fraction: Float,
-         data: ~Void@): Float =>
+clip := (
+        shape: $box2d.Shape,
+        point: $box2d.Vec2,
+        normal: $box2d.Vec2,
+        fraction: Float,
+        data: ~Void@
+): Float =>
     sweep := ~Sweep@(data)
-    id := b.storeShapeId(shape)
+    id := $box2d.storeShapeId(shape)
     if id == @sweep.ignore:
         return -1
     @sweep.nearest = id
     @sweep.fraction = fraction
     fraction
 
-casts := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
-    def := b.defaultBodyDef()
-    body := b.createBody(world, &def)
-    shape: ~b.ShapeDef := b.defaultShapeDef()
+casts := (world: $box2d.World): Bool throws $box2d.InvalidSegment, $box2d.InvalidWorld =>
+    def := $box2d.defaultBodyDef()
+    body := $box2d.createBody(world, &def)
+    shape: ~$box2d.ShapeDef := $box2d.defaultShapeDef()
     shape.filter.categoryBits = 2
-    ball: b.Circle := {center = {x = 6}, radius = 1}
-    circle := b.createCircleShape(body, &shape, &ball)
+    ball: $box2d.Circle := {center = {x = 6}, radius = 1}
+    circle := $box2d.createCircleShape(body, &shape, &ball)
     shape.filter.categoryBits = 4
-    pill: b.Capsule := {center1 = {x = 2, y = -1}, center2 = {x = 2, y = 1}, radius = 0.5}
-    capsule := b.createCapsuleShape(body, &shape, &pill)
-    line: b.Segment := {{x = 1}, {x = 9}}
-    mask: ~b.QueryFilter := b.defaultQueryFilter()
-    near := b.firstHit(world, line, mask)?
+    pill: $box2d.Capsule := {center1 = {x = 2, y = -1}, center2 = {x = 2, y = 1}, radius = 0.5}
+    capsule := $box2d.createCapsuleShape(body, &shape, &pill)
+    line: $box2d.Segment := {{x = 1}, {x = 9}}
+    mask: ~$box2d.QueryFilter := $box2d.defaultQueryFilter()
+    near := $box2d.firstHit(world, line, mask)?
     mask.maskBits = 2
-    far := b.firstHit(world, line, mask)?
-    center: b.Vec2 := {x = 1}
-    disk := b.makeProxy(&center, 1, 0.25)
-    sweep: ~Sweep := {ignore = b.storeShapeId(capsule)}
-    b.castShape(world, &disk, {x = 8}, b.defaultQueryFilter(), clip, &sweep)
-    swept := sweep.nearest == b.storeShapeId(
-        circle
-    ) and sweep.fraction < far.fraction
-    origin: ~b.BodyDef := b.defaultBodyDef()
+    far := $box2d.firstHit(world, line, mask)?
+    center: $box2d.Vec2 := {x = 1}
+    disk := $box2d.makeProxy(&center, 1, 0.25)
+    sweep: ~Sweep := {ignore = $box2d.storeShapeId(capsule)}
+    $box2d.castShape(world, &disk, {x = 8}, $box2d.defaultQueryFilter(), clip, &sweep)
+    swept := sweep.nearest == $box2d.storeShapeId(circle) and sweep.fraction < far.fraction
+    origin: ~$box2d.BodyDef := $box2d.defaultBodyDef()
     origin.position.x = 1
-    caster := b.createBody(world, &origin)
-    box := b.makeBox(0.5, 0.5)
-    collider := b.createPolygonShape(caster, &shape, &box)
-    proxy := b.polygonProxy(collider)
+    caster := $box2d.createBody(world, &origin)
+    box := $box2d.makeBox(0.5, 0.5)
+    collider := $box2d.createPolygonShape(caster, &shape, &box)
+    proxy := $box2d.polygonProxy(collider)
     polygonHit: ~Sweep := {}
-    b.castShape(b.worldOf(caster), &proxy, {x = 8}, mask, clip, &polygonHit)
-    polygonSwept := polygonHit.nearest == b.storeShapeId(circle) and polygonHit.fraction > 0.43 and polygonHit.fraction < 0.45
-    mask.maskBits = 8
-    miss := b.firstHit(world, line, mask)?
-    empty := b.firstHit(world, {{x = 1}, {x = 1}}, mask)?
-    nearest := near.hit and b.storeShapeId(near.shapeId) == b.storeShapeId(
-        capsule
-    )
-    filtered := far.hit and b.storeShapeId(far.shapeId) == b.storeShapeId(
+    $box2d.castShape($box2d.worldOf(caster), &proxy, {x = 8}, mask, clip, &polygonHit)
+    polygonSwept := polygonHit.nearest == $box2d.storeShapeId(
         circle
-    )
+    ) and polygonHit.fraction > 0.43 and polygonHit.fraction < 0.45
+    mask.maskBits = 8
+    miss := $box2d.firstHit(world, line, mask)?
+    empty := $box2d.firstHit(world, {{x = 1}, {x = 1}}, mask)?
+    nearest := near.hit and $box2d.storeShapeId(near.shapeId) == $box2d.storeShapeId(capsule)
+    filtered := far.hit and $box2d.storeShapeId(far.shapeId) == $box2d.storeShapeId(circle)
     point := far.point.x == 5 and far.normal.x == -1 and far.fraction == 0.5
     polygonSwept and swept and nearest and filtered and point and not miss.hit and not empty.hit
 
-badGravity := (): Bool throws b.InvalidGravity, b.WorldLimit =>
-    world := b.openWorld({x = nonfinite.INFINITY})?
-    b.destroyWorld(world)
+badGravity := (): Bool throws $box2d.InvalidGravity, $box2d.WorldLimit =>
+    world := $box2d.openWorld({x = nonfinite.INFINITY})?
+    $box2d.destroyWorld(world)
     false
 
-badSegment := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
-    b.firstHit(world, {{}, {x = nonfinite.INFINITY}}, b.defaultQueryFilter())?
+badSegment := (world: $box2d.World): Bool throws $box2d.InvalidSegment, $box2d.InvalidWorld =>
+    $box2d.firstHit(world, {{}, {x = nonfinite.INFINITY}}, $box2d.defaultQueryFilter())?
     false
 
-queries := (): Bool throws b.InvalidGravity, b.InvalidSegment, b.InvalidWorld, b.WorldLimit =>
-    world := b.openWorld({})?
-    bad := badSegment(world) ?: b.InvalidSegment: true
-    gravity := badGravity() ?: b.InvalidGravity: true
-    ok := casts(world) ?: *: b.destroyWorld(world)
-    stale := badWorld(world) ?: b.InvalidWorld: true
+queries := (): Bool throws $box2d.InvalidGravity, $box2d.InvalidSegment, $box2d.InvalidWorld, $box2d.WorldLimit =>
+    world := $box2d.openWorld({})?
+    bad := badSegment(world) ?: $box2d.InvalidSegment: true
+    gravity := badGravity() ?: $box2d.InvalidGravity: true
+    ok := casts(world) ?: *: $box2d.destroyWorld(world)
+    stale := badWorld(world) ?: $box2d.InvalidWorld: true
     ok and stale and bad and gravity
 
-badWorld := (world: b.World): Bool throws b.InvalidSegment, b.InvalidWorld =>
-    b.firstHit(world, {{}, {x = 1}}, b.defaultQueryFilter())?
+badWorld := (world: $box2d.World): Bool throws $box2d.InvalidSegment, $box2d.InvalidWorld =>
+    $box2d.firstHit(world, {{}, {x = 1}}, $box2d.defaultQueryFilter())?
     false
 
-def: ~b.WorldDef := b.defaultWorldDef()
+def: ~$box2d.WorldDef := $box2d.defaultWorldDef()
 def.gravity.y = 0
-world := b.createWorld(&def)
-ok := run(world)
-b.destroyWorld(world)
+world := $box2d.createWorld(&def)
+ok := $box2d.raw.b2World_IsValid(world) and run(world)
+$box2d.destroyWorld(world)
 0 if ok and queries()? else 1

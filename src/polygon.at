@@ -1,4 +1,3 @@
 header "box2d_at/queries.h"
-import raw: b2ShapeId, b2ShapeProxy
 
-box2d_at_polygon_proxy := (shape: b2ShapeId): b2ShapeProxy
+box2d_at_polygon_proxy := (shape: raw.b2ShapeId): raw.b2ShapeProxy
