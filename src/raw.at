@@ -17,7 +17,7 @@ type b2Polygon:
 type b2WorldDef:
     gravity: ~b2Vec2
     maximumLinearSpeed: ~CFloat
-type b2BodyType = CUInt
+alias b2BodyType = CUInt
 type b2BodyDef:
     type: ~b2BodyType
     position: ~b2Vec2
@@ -142,7 +142,7 @@ type b2ShapeProxy:
 type b2TreeStats:
     nodeVisits: CInt
     leafVisits: CInt
-type b2CastResultFcn = (b2ShapeId, b2Vec2, b2Vec2, CFloat, ~Void@): CFloat
+alias b2CastResultFcn = (b2ShapeId, b2Vec2, b2Vec2, CFloat, ~Void@): CFloat
 b2MakeProxy := (points: b2Vec2@, count: CInt, radius: CFloat): b2ShapeProxy
 b2MakeOffsetProxy := (points: b2Vec2@, count: CInt, radius: CFloat,
                       position: b2Vec2, rotation: b2Rot): b2ShapeProxy
