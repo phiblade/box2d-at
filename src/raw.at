@@ -1,4 +1,4 @@
-header "box2d/box2d.h"
+header "box2d_at/compat.h"
 
 type b2WorldId:
     generation: U16
@@ -158,7 +158,7 @@ b2MakeOffsetProxy := (
     position: b2Vec2,
     rotation: b2Rot
 ): b2ShapeProxy
-b2World_CastShape := (
+box2d_at_cast_shape := (
     world: b2WorldId,
     proxy: b2ShapeProxy@,
     translation: b2Vec2,
@@ -166,6 +166,7 @@ b2World_CastShape := (
     callback: b2CastResultFcn,
     ctx: ~Void@
 ): b2TreeStats
+alias b2World_CastShape = box2d_at_cast_shape
 b2World_CastRay := (
     world: b2WorldId,
     origin: b2Vec2,

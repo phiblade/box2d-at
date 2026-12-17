@@ -2,6 +2,22 @@ import * as box2d from "box2d"
 import * as raw from "box2d/raw"
 
 import * as nonfinite from "./nonfinite"
+import * as rotation from "./rotation"
+
+rotationLocks := (world: box2d.World): Bool =>
+    def: ~box2d.BodyDef := box2d.defaultBodyDef()
+    def.type = CUInt(box2d.Dynamic)
+    free := box2d.createBody(world, &def)
+    def.fixedRotation = true
+    locked := box2d.createBody(world, &def)
+    rotation.b2Body_SetAngularVelocity(free, 1)
+    rotation.b2Body_SetAngularVelocity(locked, 1)
+    box2d.step(world, Float(1) / 60, 4)
+    spins := box2d.angle(box2d.getRotation(free)) > 0
+    fixed := box2d.angle(box2d.getRotation(locked)) == 0
+    box2d.destroyBody(free)
+    box2d.destroyBody(locked)
+    return spins and fixed
 
 body := (world: box2d.World, kind: Int, x: Float, sensor: Bool): box2d.Body =>
     def: ~box2d.BodyDef := box2d.defaultBodyDef()
@@ -139,6 +155,6 @@ badWorld := (world: box2d.World): Bool throws box2d.InvalidSegment, box2d.Invali
 def: ~box2d.WorldDef := box2d.defaultWorldDef()
 def.gravity.y = 0
 world := box2d.createWorld(&def)
-ok := raw.b2World_IsValid(world) and run(world)
+ok := raw.b2World_IsValid(world) and rotationLocks(world) and run(world)
 box2d.destroyWorld(world)
 0 if ok and queries()? else 1
