@@ -10,4 +10,4 @@ openWorld := (gravity: raw.b2Vec2): raw.b2WorldId throws InvalidGravity, WorldLi
     world := raw.b2CreateWorld(&def)
     unless raw.b2World_IsValid(world):
         throw WorldLimit{gravity}
-    world
+    return world

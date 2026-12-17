@@ -1,8 +1,8 @@
 # Box2D for At
 
-An alpha At binding for Box2D 3.1.1. Create and step worlds, attach shapes, synchronize bodies, and query collisions. The checked helpers share the same native IDs as the low-level functions.
+An alpha At binding for Box2D 3.1.1 and 3.2.0 (single precision). Create and step worlds, attach shapes, synchronize bodies, and query collisions. The checked helpers share the same native IDs as the low-level functions.
 
-Install Box2D 3.1.1 and check that `pkg-config --modversion box2d` finds it. Upstream’s CMake install exports a CMake package. If your distribution omits the pkg-config file, generate one for your installation (adjust both paths for your machine).
+Check the installed version with `pkg-config --modversion box2d`. Box2D 3.2.0 ships a pkg-config file. For a 3.1.1 installation without one, adjust both paths below and generate it.
 
 ```sh
 prefix=/usr/local
@@ -12,14 +12,20 @@ sed -e "s|@PREFIX@|$prefix|g" -e "s|@LIBDIR@|$libdir|g" tools/box2d.pc.in > "$HO
 export PKG_CONFIG_PATH="$HOME/.local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 ```
 
-Run `ap add phiblade/box2d-at --as box2d` in an At project and reference the package as `$box2d`. Native names are also available under `$box2d.raw`.
+Run `ap add phiblade/box2d-at --as box2d` in an At project and import the binding from `"box2d"`. Native names are available from `"box2d/raw"`.
+
+Both versions support `def.fixedRotation = true` and world-space proxies for `castShape`. On 3.2.0 the [compatibility header](include/box2d_at/compat.h) maps the field to `motionLocks.angularZ` and passes a zero origin to Box2D.
 
 ## Cast a segment
 
 ```text
-blocked := (world: $box2d.World, origin: $box2d.Vec2, target: $box2d.Vec2) =>
-    hit := $box2d.firstHit(world, {origin, target}, $box2d.defaultQueryFilter())?
-    hit.hit
+import * as box2d from "box2d"
+
+blocked := (world: box2d.World, origin: box2d.Vec2, target: box2d.Vec2): CBool throws
+    box2d.InvalidSegment, box2d.InvalidWorld
+=>
+    hit := box2d.firstHit(world, {origin, target}, box2d.defaultQueryFilter())?
+    return hit.hit
 ```
 
 Supply endpoints in world coordinates. A hit carries the nearest shape ID, point, normal, and fraction along the segment. A miss or zero-length segment returns `hit == false`. A stale world raises `InvalidWorld`. Nonfinite input or displacement raises `InvalidSegment`. A query filter selects categories and masks. For a moving collider, `makeProxy` and `castShape` sweep a convex shape. A callback can skip the moving body or sensors and return the hit fraction to clip the remaining cast. Run queries outside the physics step. [Filtered ray and shape sweep](tests/main.at)

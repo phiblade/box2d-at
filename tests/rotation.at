@@ -1,0 +1,4 @@
+header "box2d/box2d.h"
+import * as raw from "box2d/raw"
+
+b2Body_SetAngularVelocity := (body: raw.b2BodyId, velocity: CFloat): Void
