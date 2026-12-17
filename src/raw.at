@@ -109,10 +109,13 @@ b2Body_GetShapeCount := (body: b2BodyId): CInt
 
 b2DefaultShapeDef := (): b2ShapeDef
 b2MakeBox := (halfWidth: CFloat, halfHeight: CFloat): b2Polygon
-b2MakeOffsetBox := (halfWidth: CFloat, halfHeight: CFloat, center: b2Vec2,
-                    rotation: b2Rot): b2Polygon
-b2CreatePolygonShape := (body: b2BodyId, def: b2ShapeDef@,
-                         polygon: b2Polygon@): b2ShapeId
+b2MakeOffsetBox := (
+    halfWidth: CFloat,
+    halfHeight: CFloat,
+    center: b2Vec2,
+    rotation: b2Rot
+): b2Polygon
+b2CreatePolygonShape := (body: b2BodyId, def: b2ShapeDef@, polygon: b2Polygon@): b2ShapeId
 b2Shape_IsValid := (shape: b2ShapeId): CBool
 b2Shape_GetBody := (shape: b2ShapeId): b2BodyId
 b2StoreShapeId := (shape: b2ShapeId): U64
@@ -129,8 +132,12 @@ b2World_IsValid := (world: b2WorldId): CBool
 b2IsValidVec2 := (v: b2Vec2): CBool
 b2DefaultFilter := (): b2Filter
 b2DefaultQueryFilter := (): b2QueryFilter
-b2World_CastRayClosest := (world: b2WorldId, origin: b2Vec2, translation: b2Vec2,
-                           filter: b2QueryFilter): b2RayResult
+b2World_CastRayClosest := (
+    world: b2WorldId,
+    origin: b2Vec2,
+    translation: b2Vec2,
+    filter: b2QueryFilter
+): b2RayResult
 b2CreateCircleShape := (body: b2BodyId, def: b2ShapeDef@, circle: b2Circle@): b2ShapeId
 b2CreateCapsuleShape := (body: b2BodyId, def: b2ShapeDef@, capsule: b2Capsule@): b2ShapeId
 b2Shape_GetFilter := (shape: b2ShapeId): b2Filter
@@ -144,11 +151,28 @@ type b2TreeStats:
     leafVisits: CInt
 alias b2CastResultFcn = (b2ShapeId, b2Vec2, b2Vec2, CFloat, ~Void@): CFloat
 b2MakeProxy := (points: b2Vec2@, count: CInt, radius: CFloat): b2ShapeProxy
-b2MakeOffsetProxy := (points: b2Vec2@, count: CInt, radius: CFloat,
-                      position: b2Vec2, rotation: b2Rot): b2ShapeProxy
-b2World_CastShape := (world: b2WorldId, proxy: b2ShapeProxy@, translation: b2Vec2,
-                      filter: b2QueryFilter, callback: b2CastResultFcn, ctx: ~Void@): b2TreeStats
-b2World_CastRay := (world: b2WorldId, origin: b2Vec2, translation: b2Vec2,
-                    filter: b2QueryFilter, callback: b2CastResultFcn, ctx: ~Void@): b2TreeStats
+b2MakeOffsetProxy := (
+    points: b2Vec2@,
+    count: CInt,
+    radius: CFloat,
+    position: b2Vec2,
+    rotation: b2Rot
+): b2ShapeProxy
+b2World_CastShape := (
+    world: b2WorldId,
+    proxy: b2ShapeProxy@,
+    translation: b2Vec2,
+    filter: b2QueryFilter,
+    callback: b2CastResultFcn,
+    ctx: ~Void@
+): b2TreeStats
+b2World_CastRay := (
+    world: b2WorldId,
+    origin: b2Vec2,
+    translation: b2Vec2,
+    filter: b2QueryFilter,
+    callback: b2CastResultFcn,
+    ctx: ~Void@
+): b2TreeStats
 b2Shape_IsSensor := (shape: b2ShapeId): CBool
 b2Body_GetWorld := (body: b2BodyId): b2WorldId

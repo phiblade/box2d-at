@@ -7,9 +7,9 @@ struct InvalidSegment: segment: Segment
 
 # Box2D takes a translation. Callers specify both endpoints in world space.
 firstHit := (
-        world: raw.b2WorldId,
-        segment: Segment,
-        filter: raw.b2QueryFilter
+    world: raw.b2WorldId,
+    segment: Segment,
+    filter: raw.b2QueryFilter
 ): raw.b2RayResult throws InvalidSegment, InvalidWorld =>
     unless raw.b2World_IsValid(world):
         throw InvalidWorld{world}
@@ -18,4 +18,4 @@ firstHit := (
         throw InvalidSegment{segment}
     if delta.x == 0 and delta.y == 0:
         return {}
-    raw.b2World_CastRayClosest(world, segment.start, delta, filter)
+    return raw.b2World_CastRayClosest(world, segment.start, delta, filter)
