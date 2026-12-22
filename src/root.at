@@ -1,3 +1,8 @@
+import * as polygon from "./polygon"
+import * as queries from "./queries"
+import * as raw from "./raw"
+import * as world from "./world"
+
 alias World = raw.b2WorldId
 alias Body = raw.b2BodyId
 alias Shape = raw.b2ShapeId
