@@ -1,3 +1,5 @@
+import * as raw from "./raw"
+
 struct Segment:
     start: raw.b2Vec2
     end: raw.b2Vec2
